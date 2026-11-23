@@ -59,6 +59,6 @@ uv run pre-commit run --all-files
 
 ## Development
 
-- Python 3.10+
-- Django 5.0+
+- Python 3.12+
+- Django 5.2+
 - PostgreSQL database

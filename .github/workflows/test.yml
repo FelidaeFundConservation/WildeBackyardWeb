@@ -24,6 +24,10 @@ env:
   ENVIRONMENT: staging
   STAGING_APP_NAME: ${{ vars.STAGING_APP_NAME || 'wildebackyard-web-staging' }}
   PYTHON_VERSION: '3.12'
+  # PYTHON_VERSION drives actions/setup-python; UV_PYTHON pins `uv sync` / `uv run`
+  # to the same interpreter. requires-python is ">=3.12", so without this uv is free
+  # to select a newer Python than the one setup-python installs.
+  UV_PYTHON: '3.12'
   
 jobs:
   test:

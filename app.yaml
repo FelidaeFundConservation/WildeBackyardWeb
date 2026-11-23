@@ -1,4 +1,4 @@
-runtime: python310
+runtime: python312
 service: wildebackyard-web
 instance_class: F1
 
@@ -23,4 +23,3 @@ automatic_scaling:
   min_pending_latency: 1000ms
   max_pending_latency: 3000ms
   max_concurrent_requests: 50
-
