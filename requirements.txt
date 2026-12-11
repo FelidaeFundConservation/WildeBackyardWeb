@@ -24,8 +24,8 @@ djangorestframework==3.18.3  # https://github.com/encode/django-rest-framework
 # ------------------------------------------------------------------------------
 google-cloud-secret-manager==2.32.0
 gunicorn==23.0.0  # https://github.com/benoitc/gunicorn
-Pillow==10.2.0  # https://github.com/python-pillow/Pillow
-psycopg2-binary==2.9.9
+Pillow==11.3.0  # https://github.com/python-pillow/Pillow
+psycopg2-binary==2.9.11
 python-dateutil==2.8.2
 requests==2.32.3  # https://github.com/psf/requests
 slippers==0.6.2

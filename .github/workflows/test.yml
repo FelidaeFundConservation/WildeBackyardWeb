@@ -23,20 +23,21 @@ env:
   GCP_REGION: us-central1
   ENVIRONMENT: staging
   STAGING_APP_NAME: ${{ vars.STAGING_APP_NAME || 'wildebackyard-web-staging' }}
-  PYTHON_VERSION: '3.12'
-  # PYTHON_VERSION drives actions/setup-python; UV_PYTHON pins `uv sync` / `uv run`
-  # to the same interpreter. requires-python is ">=3.12", so without this uv is free
-  # to select a newer Python than the one setup-python installs.
-  UV_PYTHON: '3.12'
+  PYTHON_VERSION: '3.14'
+  UV_PYTHON: '3.14'
   
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.12', '3.14']
     
     permissions:
       contents: read
     
     env:
+      UV_PYTHON: ${{ matrix.python-version }}
       # Django settings
       DJANGO_SECRET_KEY: test-secret-key-for-ci
       DJANGO_SETTINGS_MODULE: config.settings.local
@@ -53,7 +54,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
-        python-version: ${{ env.PYTHON_VERSION }}
+        python-version: ${{ matrix.python-version }}
     
     - name: Install uv
       run: |
@@ -114,16 +115,10 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Validate app.yaml
+      - name: Validate staging.yaml
         run: |
-          if [ ! -f "app.yaml" ]; then
-            echo "Error: app.yaml not found"
-            exit 1
-          fi
-
-          # Basic YAML validation
-          python -c "import yaml; yaml.safe_load(open('app.yaml'))"
-          echo "✓ app.yaml is valid"
+          python -c "import yaml; config = yaml.safe_load(open('staging.yaml')); assert config['service'] == 'wildebackyard-web-staging'; assert config['runtime'] == 'python314'"
+          test "$STAGING_APP_NAME" = "wildebackyard-web-staging"
 
   # Job 3: Deploy to App Engine
   deploy:
@@ -199,17 +194,15 @@ jobs:
           PYTHON
 
       - name: Collect static files
-        continue-on-error: true
         env:
-          DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
-          CLOUD_SQL_DATABASE_URL_STAGING: ${{ secrets.CLOUD_SQL_DATABASE_URL_STAGING }}
+          DJANGO_SECRET_KEY: build-only-key
+          CLOUD_SQL_DATABASE_URL_STAGING: postgres://build:build@localhost/build
         run: |
-          # Attempt to collect static files (dummy DB URL not needed for collectstatic)
-          python manage.py collectstatic --noinput --settings=config.settings.staging || echo "Static collection skipped"
+          python manage.py collectstatic --noinput --settings=config.settings.staging
 
       - name: Deploy to App Engine
         run: |
-          gcloud app deploy app.yaml \
+          gcloud app deploy staging.yaml \
             --project=$GCP_PROJECT_ID \
             --verbosity=debug \
             --no-promote \
