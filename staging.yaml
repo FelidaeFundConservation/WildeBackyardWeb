@@ -1,0 +1,26 @@
+runtime: python314
+service: wildebackyard-web-staging
+instance_class: F1
+
+entrypoint: gunicorn -b :$PORT config.wsgi.staging:application
+
+beta_settings:
+  cloud_sql_instances: wildepod-339517:us-west2:wildepoddb
+
+env_variables:
+  DJANGO_SETTINGS_MODULE: "config.settings.staging"
+  PYTHON_ENV: "staging"
+  GCP_PROJECT_ID: "wildepod-339517"
+  DJANGO_SECRET_KEY_SECRET_ID: "wildebackyard-web-staging-django-key"
+  CLOUD_SQL_CONNECTION_NAME: "wildepod-339517:us-west2:wildepoddb"
+  CLOUD_SQL_DATABASE_NAME_STAGING: "wildebackyard_api_prod"
+  CLOUD_SQL_DATABASE_USER_STAGING: "wildepod_wildebackyard_api_user"
+  STAGING_DB_PASSWORD_SECRET_ID: "staging_db_password"
+  BACKEND_API_URL: "https://prodtest-1211-dot-wildebackyard-api-staging-dot-wildepod-339517.wl.r.appspot.com"
+
+automatic_scaling:
+  min_idle_instances: 0
+  max_idle_instances: 2
+  min_pending_latency: 1000ms
+  max_pending_latency: 3000ms
+  max_concurrent_requests: 50

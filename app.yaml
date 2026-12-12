@@ -1,4 +1,4 @@
-runtime: python310
+runtime: python314
 service: wildebackyard-web
 instance_class: F1
 
@@ -11,7 +11,9 @@ beta_settings:
 env_variables:
   DJANGO_SETTINGS_MODULE: "config.settings.prod"
   PYTHON_ENV: "production"
-  DJANGO_SECRET_KEY: "TEMPORARY_SECRET_KEY_CHANGE_IN_PRODUCTION"
+  GCP_PROJECT_ID: "wildepod-339517"
+  DJANGO_SECRET_KEY_SECRET_ID: "wildebackyard-web-production-django-key"
+  DB_PASSWORD_SECRET_ID: "wildebackyard_api_db_password"
   CLOUD_SQL_CONNECTION_NAME: "wildepod-339517:us-west2:wildepoddb"
   DB_USER: "wildepod_wildebackyard_api_user"
   DB_NAME: "wildebackyard_api_prod"
@@ -23,4 +25,3 @@ automatic_scaling:
   min_pending_latency: 1000ms
   max_pending_latency: 3000ms
   max_concurrent_requests: 50
-

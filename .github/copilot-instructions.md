@@ -2,9 +2,9 @@
 
 ## Overview
 
-Django 5.0 **server-side-rendered web frontend** for the Wilde Backyard wildlife conservation platform. This app communicates with **WildeBackyardBackend** (separate Django REST API) for data and authentication — it is not a standalone backend.
+Django 5.2 **server-side-rendered web frontend** for the Wilde Backyard wildlife conservation platform. This app communicates with **WildeBackyardBackend** (separate Django REST API) for data and authentication — it is not a standalone backend.
 
-**Stack:** Python 3.10+, Django 5.0.1, PostgreSQL (prod) / SQLite (local), Django REST Framework, `uv` package manager, GCP App Engine
+**Stack:** Python 3.12+, Django 5.2, PostgreSQL (prod) / SQLite (local), Django REST Framework, `uv` package manager, GCP App Engine
 
 ## Project Layout
 

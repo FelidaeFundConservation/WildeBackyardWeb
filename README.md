@@ -59,6 +59,48 @@ uv run pre-commit run --all-files
 
 ## Development
 
-- Python 3.10+
-- Django 5.0+
+- Python 3.12+
+- Django 5.2+
 - PostgreSQL database
+
+## Staging deployment
+
+Deploy `staging.yaml` from the repository root, not the production `app.yaml`.
+Collect static files first using build-only settings, then deploy without
+promoting the new version:
+
+```bash
+DJANGO_SECRET_KEY=build-only-key \
+CLOUD_SQL_DATABASE_URL_STAGING=postgres://build:build@localhost/build \
+uv run python manage.py collectstatic --noinput --settings=config.settings.staging
+gcloud app deploy staging.yaml --project=wildepod-339517 --no-promote
+```
+
+The staging runtime reads the existing web signing key and database password
+from Secret Manager. The App Engine service account needs secret access.
+Staging currently connects to the **live production database** and the
+`prodtest-1211` staging API version; writes affect production. Do not remove
+that API version while the web staging service uses it.
+
+## Production deployment
+
+The production `app.yaml` targets the Python 3.14 `wildebackyard-web` service
+and the production Cloud SQL database. It reads the web signing key and database
+password from Google Secret Manager. Collect static files with production's
+manifest storage before deploying:
+
+```bash
+DJANGO_SECRET_KEY=build-only-key \
+CLOUD_SQL_DATABASE_URL_STAGING=postgres://build:build@localhost/build \
+DJANGO_SETTINGS_MODULE=config.settings.staging uv run python - <<'PY'
+from django.conf import settings
+settings.STORAGES["staticfiles"]["BACKEND"] = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+import django
+django.setup()
+from django.core.management import call_command
+call_command("collectstatic", interactive=False)
+PY
+```
+
+Deploy with `--no-promote`, verify the new version and its production API
+connection, then shift traffic.

@@ -16,9 +16,10 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 import os
 import socket
 from pathlib import Path
-from urllib.parse import quote_plus
+if (os.getenv("GAE_APPLICATION") or os.getenv("GAE_ENV")) and not os.getenv("DJANGO_SECRET_KEY"):
+    from config.staging_secrets import read_secret
 
-from google.cloud import secretmanager
+    os.environ["DJANGO_SECRET_KEY"] = read_secret(os.environ["DJANGO_SECRET_KEY_SECRET_ID"])
 
 from .base import *  # noqa
 from .base import env
@@ -50,26 +51,17 @@ else:
         "www.wildebackyard.com",
     ]
 
+CSRF_TRUSTED_ORIGINS = ["https://wildebackyard-web-dot-wildepod-339517.wl.r.appspot.com"]
+if os.getenv("GAE_VERSION"):
+    CSRF_TRUSTED_ORIGINS.append(
+        f"https://{os.environ['GAE_VERSION']}-dot-wildebackyard-web-dot-"
+        "wildepod-339517.wl.r.appspot.com"
+    )
+
 SITE_ID = 1
 
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
-
-
-def _get_db_password() -> str:
-    """Retrieve the database password from Google Secret Manager.
-
-    On App Engine, the default service account is used automatically.
-    Falls back to the DATABASE_PASSWORD env var for local development.
-    """
-    try:
-        client = secretmanager.SecretManagerServiceClient()
-        name = "projects/wildepod-339517/secrets/wildebackyard_api_db_password/versions/latest"
-        response = client.access_secret_version(request={"name": name})
-        return response.payload.data.decode("UTF-8")
-    except Exception:
-        # Fallback for local dev / environments without Secret Manager access
-        return env.str("DATABASE_PASSWORD", default="")
 
 
 # DATABASES
@@ -80,16 +72,18 @@ CLOUD_SQL_CONNECTION_NAME = env.str(
     "CLOUD_SQL_CONNECTION_NAME",
     default="wildepod-339517:us-west2:wildepoddb",
 )
-DB_PASSWORD = _get_db_password()
+from config.staging_secrets import read_secret
 
-# Construct the database URL and parse with django-environ
-_encoded_password = quote_plus(DB_PASSWORD)
-DATABASE_URL = (
-    f"postgres://{DB_USER}:{_encoded_password}"
-    f"@/{DB_NAME}?host=/cloudsql/{CLOUD_SQL_CONNECTION_NAME}"
-)
-
-DATABASES = {"default": env.db_url(DATABASE_URL)}
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": DB_NAME,
+        "USER": DB_USER,
+        "PASSWORD": read_secret(env.str("DB_PASSWORD_SECRET_ID")),
+        "HOST": f"/cloudsql/{CLOUD_SQL_CONNECTION_NAME}",
+        "PORT": 5432,
+    }
+}
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("CONN_MAX_AGE", default=3600)  # noqa: F405
 
 # Password validation

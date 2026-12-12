@@ -3,30 +3,31 @@ name = "wilde-backyard-web"
 version = "1.0.0"
 description = "Wilde Backyard Web Application"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
-    "argon2-cffi>=21.3.0",
-    "crispy-bootstrap5>=2023.10",
-    "dj-rest-auth[with_social]>=5.0.2",
-    "Django>=5.0.1",
-    "django-allauth>=0.61.1",
-    "django-anymail[sendgrid]>=10.2",
-    "django-cors-headers>=4.3.1",
-    "django-crispy-forms>=2.1",
-    "django-environ>=0.11.2",
-    "django-jazzmin",
-    "django-model-utils>=4.3.1",
-    "django-rest-passwordreset>=1.4.1",
-    "django-simple-history>=3.7.0",
+    "argon2-cffi==23.1.0",
+    "crispy-bootstrap5==2025.6",
+    "dj-rest-auth[with_social]==7.2.0",
+    "Django==5.2.19",
+    "django-allauth==65.22.1",
+    "django-anymail[sendgrid]==14.0",
+    "django-cors-headers==4.9.0",
+    "django-crispy-forms==2.5",
+    "django-environ==0.14.0",
+    "django-jazzmin==3.0.1",
+    "django-model-utils==5.0.0",
+    "django-rest-passwordreset==1.6.0",
+    "django-simple-history==3.13.0",
     "django-tasks==0.8.1",
-    "djangorestframework>=3.14.0",
-    "gunicorn>=21.2.0",
-    "Pillow>=10.2.0",
-    "psycopg2>=2.9.9",
-    "python-dateutil>=2.8.2",
-    "slippers>=0.6.2",
-    "whitenoise>=6.6.0",
-    "numpy>=1.24.0",
+    "djangorestframework==3.18.3",
+    "google-cloud-secret-manager==2.32.0",
+    "gunicorn==23.0.0",
+    "Pillow==11.3.0",
+    "psycopg2-binary==2.9.11",
+    "python-dateutil==2.8.2",
+    "requests==2.32.3",
+    "slippers==0.6.2",
+    "whitenoise==6.12.0",
 ]
 
 [build-system]
@@ -38,7 +39,7 @@ packages = ["config", "siteapps"]
 
 [tool.black]
 line-length = 120
-target-version = ['py310']
+target-version = ['py312']
 exclude = '''
 /(
     \.git

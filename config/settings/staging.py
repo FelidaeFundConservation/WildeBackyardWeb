@@ -16,6 +16,11 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 import os
 from pathlib import Path
 
+if (os.getenv("GAE_APPLICATION") or os.getenv("GAE_ENV")) and not os.getenv("DJANGO_SECRET_KEY"):
+    from config.staging_secrets import read_secret
+
+    os.environ["DJANGO_SECRET_KEY"] = read_secret(os.environ["DJANGO_SECRET_KEY_SECRET_ID"])
+
 from .base import *  # noqa
 from .base import env
 
@@ -31,11 +36,17 @@ WSGI_APPLICATION = "config.wsgi.staging.application"
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env("DJANGO_SECRET_KEY", default="staging-insecure-key-change-in-production")
+SECRET_KEY = env("DJANGO_SECRET_KEY")
 
 # HOSTS CONFIG
 # ------------------------------------------------------------------------------
 ALLOWED_HOSTS = ["*"]
+
+CSRF_TRUSTED_ORIGINS = ["https://wildebackyard-web-staging-dot-wildepod-339517.wl.r.appspot.com"]
+if os.getenv("GAE_VERSION"):
+    CSRF_TRUSTED_ORIGINS.append(
+        f"https://{os.environ['GAE_VERSION']}-dot-wildebackyard-web-staging-dot-wildepod-339517.wl.r.appspot.com"
+    )
 
 SITE_ID = 1
 
@@ -44,8 +55,21 @@ SITE_ID = 1
 
 # DATABASES
 # ------------------------------------------------------------------------------
-# Use same database as backend API
-DATABASES = {"default": env.db("CLOUD_SQL_DATABASE_URL_STAGING")}
+if env.str("CLOUD_SQL_DATABASE_URL_STAGING", default=""):
+    DATABASES = {"default": env.db("CLOUD_SQL_DATABASE_URL_STAGING")}
+else:
+    from config.staging_secrets import read_secret
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": env.str("CLOUD_SQL_DATABASE_NAME_STAGING"),
+            "USER": env.str("CLOUD_SQL_DATABASE_USER_STAGING"),
+            "PASSWORD": read_secret(env.str("STAGING_DB_PASSWORD_SECRET_ID")).rstrip("\r\n"),
+            "HOST": f"/cloudsql/{env.str('CLOUD_SQL_CONNECTION_NAME')}",
+            "PORT": 5432,
+        }
+    }
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("CONN_MAX_AGE", default=3600)  # noqa: F405
 
 # Enable Cloud SQL connection when on App Engine
